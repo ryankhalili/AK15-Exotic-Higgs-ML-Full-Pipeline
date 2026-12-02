@@ -756,11 +756,60 @@ loading and score preservation, not trained performance or GPU reproducibility.
 GitHub Actions runs these checks on Linux and Windows with checksum-pinned
 architecture sources.
 
+## WH branching fraction grids
+
+For a data/background score comparison from existing WH-inclusive templates,
+use `scripts/signed_stack_panels.py`. It sums the two SM WH charges and three
+top-pair decay modes for display only. The data/prediction denominator excludes
+the exotic signal. The statistical band uses the supplied covariance; merging
+bins propagates off-diagonal terms as well as variances. The input fit templates
+are unchanged.
+
+Example `scores.json` alongside the two models' template directories:
+
+```json
+{"mass":"8b_30_12","lumi_pb":59544.329224118,"signal_label":"Signal (30, 12)",
+ "panels":[{"file":"pn/stack.json","title":"ParticleNet","xlabel":"Signal score"},
+           {"file":"part/stack.json","title":"Particle Transformer","xlabel":"Signal score",
+            "display_edges":[0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1]}]}
+```
+
+```bash
+python scripts/signed_stack_panels.py scores.json scores.png
+```
+
+### Mass grids
+
+Run `python scripts/wh_mass_grid.py grid.json output/grid` once per classifier.
+List background-only Combine ROOT outputs for a common selection and normalization:
+
+```json
+{"template_pb":1.0,"wh_pb":1.373,"w_leptonic_br":0.2172,"rmax":100,
+ "points":[{"a0":30,"a1":12,"fit":"fits/30_12/higgsCombine.ExpectedOnly.AsymptoticLimits.mH125.root"}]}
+```
+
+The five expected quantiles are multiplied by the template cross section in pb.
+Divide that rate by the charge-summed SM WH cross section times the sum of the
+direct electron and muon W branching fractions. At 13 TeV and 125 GeV the
+example uses [1.373 pb](https://twiki.cern.ch/twiki/bin/view/LHCPhysics/CERNYellowReportPageAt13TeV)
+and [2 x 0.1086](https://pdg.lbl.gov/2025/listings/rpp2025-list-w-boson.pdf).
+The conversion assumes unit daughter branching fractions and matched signal
+acceptance. Plot the generated rate rather than interpreting an on-shell
+branching fraction when the cascade is below threshold. Gray cells have no fit.
+
+For side-by-side figures, use the same rate range for both classifiers. It sets
+the color scale, not the fit range; cell annotations retain their fitted values.
+
+```bash
+python scripts/wh_mass_grid.py pn.json output/pn --model-label ParticleNet --sample-label "2018  |  13 TeV" --rate-range 0.95 1.90
+python scripts/wh_mass_grid.py part.json output/part --model-label "Particle Transformer" --sample-label "2018  |  13 TeV" --rate-range 0.95 1.90
+```
+
 ## Scope
 
 Not included: data discovery/download, credential handling, batch submission,
 automatic recovery, pretrained weights, production input lists/results, plot
-packs, or branching-fraction conversion. Full CMSSW execution, GPU training and
+packs. Full CMSSW execution, GPU training and
 a fresh Combine fit remain integration checks. [FILES.txt](FILES.txt) is the
 source inventory; ignored local environments/work products are not release files.
 
