@@ -758,6 +758,28 @@ architecture sources.
 
 ## WH branching fraction grids
 
+For a data/background score comparison from existing WH-inclusive templates,
+use `scripts/signed_stack_panels.py`. It sums the two SM WH charges and three
+top-pair decay modes for display only. The data/prediction denominator excludes
+the exotic signal. The statistical band uses the supplied covariance; merging
+bins propagates off-diagonal terms as well as variances. The input fit templates
+are unchanged.
+
+Example `scores.json` alongside the two models' template directories:
+
+```json
+{"mass":"8b_30_12","lumi_pb":59544.329224118,"signal_label":"Signal (30, 12)",
+ "panels":[{"file":"pn/stack.json","title":"ParticleNet","xlabel":"Signal score"},
+           {"file":"part/stack.json","title":"Particle Transformer","xlabel":"Signal score",
+            "display_edges":[0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1]}]}
+```
+
+```bash
+python scripts/signed_stack_panels.py scores.json scores.png
+```
+
+### Mass grids
+
 Run `python scripts/wh_mass_grid.py grid.json output/grid` once per classifier.
 List background-only Combine ROOT outputs for a common selection and normalization:
 

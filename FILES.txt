@@ -41,6 +41,7 @@ scripts/prepare_training.py
 scripts/score_histograms.py
 scripts/score_new_models.py
 scripts/score_root_copy.py
+scripts/signed_stack_panels.py
 scripts/template_io.py
 scripts/train_full_models.py
 scripts/train_transformer.py
@@ -55,6 +56,7 @@ tests/test_plot_outputs.py
 tests/test_readme.py
 tests/test_reconstruction_guards.py
 tests/test_score_root_copy.py
+tests/test_signed_stack_panels.py
 tests/test_source_guards.py
 tests/test_wh_mass_grid.py
 tools/audit_sources.py
