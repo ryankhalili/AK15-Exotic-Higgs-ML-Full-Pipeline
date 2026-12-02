@@ -25,23 +25,27 @@ def expected_limits(fit, template_pb, wh_pb, w_leptonic_br, rmax):
     return rate_pb, branching_limit
 
 
-def render(points, field, label, out):
+def render(points, field, label, out, limits=None, model="", sample=""):
     xs, ys = [sorted({p[key] for p in points}) for key in ("a0", "a1")]
     grid = np.full((len(ys), len(xs)), np.nan)
     for p in points:
         grid[ys.index(p["a1"]), xs.index(p["a0"])] = p[field][2]
     cmap = plt.get_cmap("viridis").copy()
-    cmap.set_bad("#eeeeee")
-    fig, ax = plt.subplots(figsize=(5.5, 4.8), layout="constrained")
-    im = ax.imshow(grid, origin="lower", cmap=cmap, aspect="auto", interpolation="nearest")
+    cmap.set_bad("#ececec")
+    fig, ax = plt.subplots(figsize=(5.1, 4.5), layout="constrained")
+    lo, hi = limits or (None, None)
+    im = ax.imshow(grid, origin="lower", cmap=cmap, aspect="auto", interpolation="nearest",
+                   vmin=lo, vmax=hi)
     for j, i in zip(*np.where(np.isfinite(grid))):
         value = grid[j, i]
-        ax.text(i, j, f"{value:.2f}", ha="center", va="center",
+        ax.text(i, j, f"{value:.2f}", ha="center", va="center", fontsize=11,
                 color="black" if im.norm(value) > .55 else "white")
     ax.set(xticks=range(len(xs)), xticklabels=xs, yticks=range(len(ys)), yticklabels=ys,
            xlabel=r"$m_{a_0}$ [GeV]", ylabel=r"$m_{a_1}$ [GeV]")
-    fig.colorbar(im, ax=ax, label=label)
-    fig.savefig(out, dpi=200)
+    ax.set_title(model, loc="left", fontsize=13, pad=9)
+    ax.set_title(sample, loc="right", fontsize=10, pad=9)
+    fig.colorbar(im, ax=ax, pad=.025, label=label)
+    fig.savefig(out, dpi=220)
     plt.close(fig)
 
 
@@ -49,7 +53,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("manifest", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--model-label", default="")
+    p.add_argument("--sample-label", default="")
+    p.add_argument("--rate-range", type=float, nargs=2, metavar=("LOW_PB", "HIGH_PB"),
+                   help="Use the same color scale for independent model grids")
     args = p.parse_args()
+    bounds = args.rate_range
+    if bounds and not (np.isfinite(bounds).all() and 0 <= bounds[0] < bounds[1]):
+        p.error("--rate-range requires two increasing nonnegative finite values")
     spec = json.loads(args.manifest.read_text())
     points, seen = [], set()
     for row in spec["points"]:
@@ -65,9 +76,14 @@ def main():
         raise ValueError("No mass points")
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "limits.json").write_text(json.dumps(points, indent=2), encoding="utf8")
-    render(points, "rate_pb", "Median expected 95% limit [pb]", args.output / "rate.png")
-    render(points, "branching_limit", r"Median expected 95% limit on $\mathcal{B}(H\to a_0a_0)$",
-           args.output / "branching_fraction.png")
+    ref_pb = spec["wh_pb"] * spec["w_leptonic_br"]
+    for field, name, label, scale in [
+        ("rate_pb", "rate", "Signal cross section [pb]", 1),
+        ("branching_limit", "branching_fraction", r"Signal rate / $\sigma_{\mathrm{ref}}$", ref_pb),
+    ]:
+        limits = tuple(v / scale for v in bounds) if bounds else None
+        render(points, field, "Median expected 95% limit: " + label, args.output / (name + ".png"),
+               limits, args.model_label, args.sample_label)
 
 
 if __name__ == "__main__":

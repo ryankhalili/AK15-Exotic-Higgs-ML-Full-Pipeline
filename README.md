@@ -775,6 +775,14 @@ The conversion assumes unit daughter branching fractions and matched signal
 acceptance. Plot the generated rate rather than interpreting an on-shell
 branching fraction when the cascade is below threshold. Gray cells have no fit.
 
+For side-by-side figures, use the same rate range for both classifiers. It sets
+the color scale, not the fit range; cell annotations retain their fitted values.
+
+```bash
+python scripts/wh_mass_grid.py pn.json output/pn --model-label ParticleNet --sample-label "2018  |  13 TeV" --rate-range 0.95 1.90
+python scripts/wh_mass_grid.py part.json output/part --model-label "Particle Transformer" --sample-label "2018  |  13 TeV" --rate-range 0.95 1.90
+```
+
 ## Scope
 
 Not included: data discovery/download, credential handling, batch submission,
