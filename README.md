@@ -756,11 +756,30 @@ loading and score preservation, not trained performance or GPU reproducibility.
 GitHub Actions runs these checks on Linux and Windows with checksum-pinned
 architecture sources.
 
+## WH branching fraction grids
+
+Run `python scripts/wh_mass_grid.py grid.json output/grid` once per classifier.
+List background-only Combine ROOT outputs for a common selection and normalization:
+
+```json
+{"template_pb":1.0,"wh_pb":1.373,"w_leptonic_br":0.2172,"rmax":100,
+ "points":[{"a0":30,"a1":12,"fit":"fits/30_12/higgsCombine.ExpectedOnly.AsymptoticLimits.mH125.root"}]}
+```
+
+The five expected quantiles are multiplied by the template cross section in pb.
+Divide that rate by the charge-summed SM WH cross section times the sum of the
+direct electron and muon W branching fractions. At 13 TeV and 125 GeV the
+example uses [1.373 pb](https://twiki.cern.ch/twiki/bin/view/LHCPhysics/CERNYellowReportPageAt13TeV)
+and [2 x 0.1086](https://pdg.lbl.gov/2025/listings/rpp2025-list-w-boson.pdf).
+The conversion assumes unit daughter branching fractions and matched signal
+acceptance. Plot the generated rate rather than interpreting an on-shell
+branching fraction when the cascade is below threshold. Gray cells have no fit.
+
 ## Scope
 
 Not included: data discovery/download, credential handling, batch submission,
 automatic recovery, pretrained weights, production input lists/results, plot
-packs, or branching-fraction conversion. Full CMSSW execution, GPU training and
+packs. Full CMSSW execution, GPU training and
 a fresh Combine fit remain integration checks. [FILES.txt](FILES.txt) is the
 source inventory; ignored local environments/work products are not release files.
 

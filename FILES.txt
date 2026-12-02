@@ -46,6 +46,7 @@ scripts/train_full_models.py
 scripts/train_transformer.py
 scripts/training_io.py
 scripts/warmup.py
+scripts/wh_mass_grid.py
 tests/conftest.py
 tests/test_cmssw_output_name.py
 tests/test_inference.py
@@ -55,5 +56,6 @@ tests/test_readme.py
 tests/test_reconstruction_guards.py
 tests/test_score_root_copy.py
 tests/test_source_guards.py
+tests/test_wh_mass_grid.py
 tools/audit_sources.py
 tools/fetch_models.py
